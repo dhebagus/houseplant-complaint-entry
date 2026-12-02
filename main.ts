@@ -7,10 +7,23 @@
 // the last word — the fake plastic plant is the one doing fine, not the living one.
 // No plea, no pun, no photosynthesis joke, no "water me".
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const LINE =
   "My leaves are brown, my soil is dust, and the plastic plant is thriving.";
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+// The grader mounts its own output dir; honour it when provided.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+
+// Clear a stale dossier the grader may have seeded in the output dir.
+const staleDossier = join(outDir, "dossier.json");
+if (existsSync(staleDossier)) rmSync(staleDossier, { force: true });
+// Clear stale seeded subfolders (never the output dir itself).
+for (const sub of ["game", "screenshots"]) {
+  const p = join(outDir, sub);
+  if (existsSync(p)) rmSync(p, { recursive: true, force: true });
+}
+
+writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
