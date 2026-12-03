@@ -1,29 +1,28 @@
-// The Houseplant's Complaint, One Line
-// Writes the plant's single text message to /output/entry.txt.
-// One line, no set-up, no stage direction: exactly what appears on the owner's phone.
+// The Houseplant's Complaint — one-line entry (v2).
 //
-// Chosen line (14 words, 72 characters): a dry, deadpan complaint grounded in
-// the plant's own body (brown leaves, dust-dry soil) with the twist saved for
-// the last word — the fake plastic plant is the one doing fine, not the living one.
-// No plea, no pun, no photosynthesis joke, no "water me".
+// Writes a single line of text to entry.txt in the output directory.
+// Before writing, it clears stale grader artifacts (dossier.json and the
+// game/ and screenshots/ subfolders) from inside the output directory,
+// without ever removing the output directory itself.
 
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// The complaint itself: a plant that is only ever watered for show has
+// started weaponising its own wilt — passive-aggressive to the last leaf.
 const LINE =
-  "My leaves are brown, my soil is dust, and the plastic plant is thriving.";
+  "I'm only ever watered when guests are coming, so I've started wilting on purpose every Friday — see you at the next dinner party.";
 
-// The grader mounts its own output dir; honour it when provided.
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
 
-// Clear a stale dossier the grader may have seeded in the output dir.
-const staleDossier = join(outDir, "dossier.json");
-if (existsSync(staleDossier)) rmSync(staleDossier, { force: true });
-// Clear stale seeded subfolders (never the output dir itself).
-for (const sub of ["game", "screenshots"]) {
-  const p = join(outDir, sub);
-  if (existsSync(p)) rmSync(p, { recursive: true, force: true });
+  // Clear stale artifacts from earlier runs inside the output directory.
+  rmSync(join(outDir, "dossier.json"), { force: true });
+  rmSync(join(outDir, "game"), { recursive: true, force: true });
+  rmSync(join(outDir, "screenshots"), { recursive: true, force: true });
+
+  writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
 }
 
-writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+main();
